@@ -1,0 +1,17 @@
+# Secrets — NEVER commit real API keys!
+.env
+.env.*
+!.env.example
+
+# Local database records (may contain user-submitted complaints/contact info)
+data/
+
+# Dependencies & local environments
+node_modules/
+.venv/
+__pycache__/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

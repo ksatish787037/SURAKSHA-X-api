@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SURAKSHA-X — Payment &amp; Scam Triage Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">SURAKSHA-X</span>
+          <span class="brand-sub">UPI &amp; Fraud Triage</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="analyzer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+          <span>Smart Analyzer</span>
+        </button>
+        <button class="nav-item" data-view="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          <span>Transactions</span>
+          <span class="nav-badge" id="navTxnCount">0</span>
+        </button>
+        <button class="nav-item" data-view="complaints">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-4"/><path d="M12 10h.01"/></svg>
+          <span>Complaints</span>
+          <span class="nav-badge badge-danger" id="navComplaintCount">0</span>
+        </button>
+        <button class="nav-item" data-view="watchlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>
+          <span>Watchlist &amp; Rules</span>
+        </button>
+        <button class="nav-item" data-view="integrations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>AI &amp; Real Data</span>
+          <span class="nav-dot" id="navAiDot" title="AI disconnected"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="helpline-card">
+          <div class="helpline-title">Emergency Fraud Helpline</div>
+          <div class="helpline-num">Dial <strong>1930</strong></div>
+          <div class="helpline-link">cybercrime.gov.in</div>
+        </div>
+        <div class="storage-note" id="dbStatusBar">
+          <span class="dot-live" id="dbStatusDot"></span>
+          <span id="dbStatusText">Local-only storage (MVP)</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Overview</h1>
+            <p class="page-subtitle" id="pageSubtitle">Detect scams, extract UTR/UPI details &amp; generate complaint drafts</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="global-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="globalSearchInput" placeholder="Search UTR, UPI ID, Case ID... (Ctrl+K)" />
+          </div>
+          <button class="icon-btn" id="themeToggle" title="Toggle Light/Dark theme" aria-label="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="exportCsvBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="quickAnalyzeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Analyze Input</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <!-- KPI Row -->
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <!-- Quick Analyzer Strip -->
+          <div class="card quick-strip">
+            <div class="quick-strip-header">
+              <div>
+                <h2 class="card-title">Quick Scan — UTR, UPI Link ya SMS Paste Karo</h2>
+                <p class="card-sub">Paste any transaction message, <code>upi://pay?...</code> link, or 12-digit UTR number to extract details instantly.</p>
+              </div>
+              <button class="link-btn" data-goto="analyzer">Open Full Analyzer →</button>
+            </div>
+            <div class="quick-strip-form">
+              <input type="text" id="quickInput" class="input" placeholder="e.g. upi://pay?pa=refund.help@ybl&pn=KYC%20Desk&am=4999&tn=Refund%20verify  OR  435912883412" />
+              <button class="btn btn-primary" id="quickScanSubmit">Extract &amp; Check Risk</button>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Category Breakdown</h2>
+                  <p class="card-sub">Detected transaction &amp; scam categories</p>
+                </div>
+              </div>
+              <div class="chart-donut-wrap" id="categoryChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Risk Distribution</h2>
+                  <p class="card-sub">Volume and exposure across risk levels</p>
+                </div>
+              </div>
+              <div id="riskChart"></div>
+            </div>
+          </div>
+
+          <!-- Recent High-Priority Items -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Recent Flagged &amp; Analyzed Transactions</h2>
+                <p class="card-sub">Click any row to inspect extracted details or generate a complaint</p>
+              </div>
+              <button class="link-btn" data-goto="transactions">View All Transactions →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / Time</th>
+                    <th>Input Type</th>
+                    <th>UTR / UPI ID</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Risk</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: SMART ANALYZER -->
+        <section class="view" id="view-analyzer">
+          <div class="analyzer-grid">
+            <!-- Left: Input Form -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Paste UTR, UPI Link, or Message</h2>
+                  <p class="card-sub">Auto-detects input type and runs local scam heuristics + watchlist checks</p>
+                </div>
+                <span class="pill pill-info" id="detectedTypeBadge">Waiting for input</span>
+              </div>
+
+              <div class="mode-tabs" role="tablist" aria-label="Input type hint">
+                <button class="mode-tab active" data-mode="auto">Auto-Detect</button>
+                <button class="mode-tab" data-mode="message">SMS / Message</button>
+                <button class="mode-tab" data-mode="upi_link">UPI Link</button>
+                <button class="mode-tab" data-mode="utr">UTR Number</button>
+              </div>
+
+              <textarea id="analyzerInput" class="textarea analyzer-textarea" rows="7" placeholder="Paste bank/UPI SMS, WhatsApp scam message, upi://pay?... link, or UTR/RRN number here..."></textarea>
+
+              <div class="sample-row">
+                <span class="sample-label">Try sample:</span>
+                <button class="chip" data-sample="fake_refund">Fake Refund SMS</button>
+                <button class="chip" data-sample="upi_link">Suspicious UPI Link</button>
+                <button class="chip" data-sample="kyc_scam">KYC Block Scam</button>
+                <button class="chip" data-sample="job_scam">Task/Job Scam</button>
+                <button class="chip" data-sample="utr_only">UTR Only</button>
+                <button class="chip" data-sample="legit_sms">Legit Payment</button>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label" for="analyzerNote">Optional Analyst Note</label>
+                  <input id="analyzerNote" class="input" type="text" placeholder="e.g. Received on WhatsApp from unknown number" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="analyzerOverrideCategory">Category Override (Optional)</label>
+                  <select id="analyzerOverrideCategory" class="select">
+                    <option value="">Use auto-detected category</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="action-bar">
+                <button class="btn btn-primary" id="runAnalyzeBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                  <span>Analyze &amp; Extract Info</span>
+                </button>
+                <button class="btn btn-ai" id="runAiAnalyzeBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+                  <span>AI Deep Check</span>
+                </button>
+                <button class="btn btn-secondary" id="clearAnalyzerBtn">Clear</button>
+              </div>
+
+              <div class="info-callout">
+                <strong>Important Note on UTR Numbers:</strong>
+                Publicly koi open API nahi hai jo sirf UTR daal kar real-time bank account holder name ya balance bataye. Yeh dashboard UTR format validate karta hai, duplicate/history check karta hai, aur SMS/UPI link se saara metadata nikaal kar complaint draft banata hai. Real verification sirf Bank, NPCI, ya <code>cybercrime.gov.in</code> (1930) ke through hota hai.
+              </div>
+            </div>
+
+            <!-- Right: Results Panel -->
+            <div class="card" id="analysisResultCard">
+              <div class="empty-state" id="analysisEmpty">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                </div>
+                <h3>No analysis yet</h3>
+                <p>Paste a message, UPI link, or UTR number on the left — ya upar diye sample chips click karke test karo.</p>
+              </div>
+
+              <div id="analysisResultBody" class="hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: TRANSACTIONS -->
+        <section class="view" id="view-transactions">
+          <div class="card">
+            <div class="filter-bar">
+              <div class="filter-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="txnSearch" placeholder="Filter by UTR, UPI ID, payee, phone, ID, message..." />
+              </div>
+              <select id="txnCategoryFilter" class="select">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="txnRiskFilter" class="select">
+                <option value="all">All Risk Levels</option>
+                <option value="high">High Risk (65–100)</option>
+                <option value="medium">Medium Risk (30–64)</option>
+                <option value="low">Low Risk (0–29)</option>
+              </select>
+              <select id="txnTypeFilter" class="select">
+                <option value="all">All Input Types</option>
+                <option value="message">SMS / Message</option>
+                <option value="upi_link">UPI Link</option>
+                <option value="utr">UTR Only</option>
+              </select>
+              <select id="txnStatusFilter" class="select">
+                <option value="all">All Statuses</option>
+                <option value="Reviewed">Reviewed</option>
+                <option value="Pending">Pending</option>
+                <option value="Flagged">Flagged</option>
+                <option value="Reported">Reported</option>
+                <option value="Safe">Safe</option>
+              </select>
+            </div>
+
+            <div class="table-meta-bar">
+              <span id="txnFilterSummary">Showing 0 transactions</span>
+              <div class="table-meta-actions">
+                <button class="btn btn-secondary btn-xs" id="exportJsonBtn">Export JSON</button>
+                <button class="btn btn-secondary btn-xs" id="resetFiltersBtn">Reset Filters</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / Date</th>
+                    <th>Type</th>
+                    <th>UTR / Ref</th>
+                    <th>UPI ID / Payee</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Risk Score</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txnTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: COMPLAINTS & REPORTS -->
+        <section class="view" id="view-complaints">
+          <div class="complaint-stats" id="complaintStats"></div>
+
+          <div class="card">
+            <div class="filter-bar">
+              <div class="filter-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="complaintSearch" placeholder="Search case ID, UTR, UPI ID, complainant..." />
+              </div>
+              <select id="complaintTypeFilter" class="select">
+                <option value="all">All Request Types</option>
+                <option value="Cyber Crime (1930)">Cyber Crime (1930)</option>
+                <option value="Bank Grievance">Bank Grievance</option>
+                <option value="NPCI UPI Dispute">NPCI UPI Dispute</option>
+                <option value="Scam Report">Scam Report</option>
+              </select>
+              <select id="complaintStatusFilter" class="select">
+                <option value="all">All Statuses</option>
+                <option value="Open">Open</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="newManualComplaintBtn">+ New Request</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Case ID</th>
+                    <th>Request Type</th>
+                    <th>Linked UTR / UPI</th>
+                    <th>Amount</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="complaintTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: WATCHLIST & RULES -->
+        <section class="view" id="view-watchlist">
+          <div class="grid-2">
+            <!-- Flagged VPAs / Domains -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Flagged UPI IDs &amp; Domains</h2>
+                  <p class="card-sub">Matches here automatically add +50 risk score during analysis</p>
+                </div>
+              </div>
+              <form class="inline-add-form" id="addVpaForm">
+                <input type="text" id="newVpaInput" class="input" placeholder="e.g. kyc.verify@ybl or scam-site.xyz" required />
+                <input type="text" id="newVpaReason" class="input" placeholder="Reason (e.g. Fake refund)" />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div class="watchlist-items" id="vpaWatchlistContainer"></div>
+            </div>
+
+            <!-- Custom Keyword Rules -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Scam Keyword Detection Rules</h2>
+                  <p class="card-sub">Used to score SMS/WhatsApp messages and UPI payment notes</p>
+                </div>
+              </div>
+              <form class="inline-add-form" id="addRuleForm">
+                <input type="text" id="newRuleKeyword" class="input" placeholder="Keyword/phrase (e.g. digital arrest)" required />
+                <select id="newRuleCategory" class="select"></select>
+                <input type="number" id="newRuleWeight" class="input weight-input" min="5" max="60" value="25" title="Risk score points" />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div class="watchlist-items" id="rulesListContainer"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Data Management &amp; Architecture Notes</h2>
+                <p class="card-sub">Everything currently runs 100% locally in your browser's localStorage</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-secondary btn-sm" id="resetSampleDataBtn">Reset Sample Data</button>
+                <button class="btn btn-danger btn-sm" id="clearAllDataBtn">Clear All Records</button>
+              </div>
+            </div>
+            <div class="guide-grid">
+              <div class="guide-box">
+                <h3>1. Production Backend</h3>
+                <p>Replace localStorage with Node.js (Express/NestJS) or Python FastAPI + PostgreSQL for multi-user audit logs, role-based access, and encrypted evidence storage.</p>
+              </div>
+              <div class="guide-box">
+                <h3>2. Smart Detection Upgrade</h3>
+                <p>Combine this deterministic rule engine with an LLM or ML text classifier for Hindi/Hinglish/regional scam SMS detection, plus VirusTotal/Safe Browsing API for URLs.</p>
+              </div>
+              <div class="guide-box">
+                <h3>3. Real UTR &amp; Complaint Flow</h3>
+                <p>Public UTR lookup doesn't exist openly. Use bank/payment-gateway webhooks (Razorpay/PayU/Cashfree) for your own merchant txns, and file fraud via <strong>1930 / cybercrime.gov.in</strong> or Bank/NPCI grievance portals.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: AI & REAL DATA INTEGRATIONS -->
+        <section class="view" id="view-integrations">
+          <div class="security-banner">
+            <strong>Security Tip:</strong> Browser me API key daalna sirf <strong>local personal testing</strong> ke liye theek hai. Jab website publicly live deploy karo (Vercel/Netlify/Render), to included <code>backend/server.js</code> proxy use karo taaki keys <code>.env</code> me hidden rahein!
+          </div>
+
+          <div class="grid-2">
+            <!-- Gemini AI Config -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Google Gemini AI Scam Analyzer</h2>
+                  <p class="card-sub">Hinglish / Hindi / English SMS &amp; UPI link ko AI se deep classify karta hai</p>
+                </div>
+                <span class="pill pill-neutral" id="aiConfigBadge">Not Connected</span>
+              </div>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label class="field-label" for="cfgGeminiKey">Gemini API Key (from aistudio.google.com/apikey)</label>
+                <div class="input-with-btn">
+                  <input type="password" id="cfgGeminiKey" class="input mono" placeholder="AIza..." autocomplete="off" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="toggleGeminiKeyVis">Show</button>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label" for="cfgGeminiModel">Model</label>
+                  <select id="cfgGeminiModel" class="select">
+                    <option value="gemini-helium">gemini-helium (Recommended)</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                    <option value="custom">Custom model ID...</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="cfgStorageMode">Key Storage</label>
+                  <select id="cfgStorageMode" class="select">
+                    <option value="session">Session only (safer — clears on close)</option>
+                    <option value="local">Remember in this browser (localStorage)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field hidden" id="cfgCustomModelWrap" style="margin-bottom:10px;">
+                <label class="field-label" for="cfgCustomModel">Custom Model ID</label>
+                <input type="text" id="cfgCustomModel" class="input mono" placeholder="e.g. gemini-helium" />
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="cfgAutoRunAi" />
+                <span>Auto-run AI Deep Check whenever I click "Analyze &amp; Extract Info"</span>
+              </label>
+
+              <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-primary btn-sm" id="saveApiConfigBtn">Save Settings</button>
+                <button class="btn btn-secondary btn-sm" id="testAiBtn">Test AI Connection</button>
+                <button class="btn btn-danger-soft btn-sm" id="clearApiConfigBtn">Clear Keys</button>
+              </div>
+              <div id="aiTestResult" class="test-status hidden"></div>
+            </div>
+
+            <!-- Threat Intel APIs -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Live URL Threat-Intel APIs</h2>
+                  <p class="card-sub">Phishing aur malware links ko live databases se check karo</p>
+                </div>
+                <span class="pill pill-neutral" id="sbConfigBadge">Optional</span>
+              </div>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label class="field-label" for="cfgSafeBrowsingKey">Google Safe Browsing v4 API Key (free, non-commercial)</label>
+                <div class="input-with-btn">
+                  <input type="password" id="cfgSafeBrowsingKey" class="input mono" placeholder="AIza..." autocomplete="off" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="toggleSbKeyVis">Show</button>
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label class="field-label" for="cfgProxyUrl">Backend API &amp; Database URL (for Complaints DB, URLhaus &amp; hidden Gemini key)</label>
+                <input type="url" id="cfgProxyUrl" class="input mono" placeholder="http://localhost:8787" />
+                <span class="cell-sub">Run <code>npm install && npm start</code> in the project folder to store complaints in the database (<code>data/suraksha-db.json</code> locally, or PostgreSQL via <code>DATABASE_URL</code>).</span>
+              </div>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label class="field-label" for="cfgAdminToken">Optional Admin Token (only needed if ADMIN_TOKEN is set on server)</label>
+                <div class="input-with-btn">
+                  <input type="password" id="cfgAdminToken" class="input mono" placeholder="Leave blank for local testing" autocomplete="off" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="toggleAdminTokenVis">Show</button>
+                </div>
+                <span class="cell-sub">When set on server, public visitors can still submit complaints (POST) while only admins can view/edit/delete them.</span>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="cfgAutoCheckUrls" checked />
+                <span>Auto-check extracted HTTP/HTTPS URLs on analyze</span>
+              </label>
+
+              <div class="btn-group" style="margin-top:12px;">
+                <button class="btn btn-primary btn-sm" id="saveThreatConfigBtn">Save Settings</button>
+                <button class="btn btn-secondary btn-sm" id="testDbSyncBtn">Test &amp; Sync DB</button>
+                <button class="btn btn-secondary btn-sm" id="testSbBtn">Test Safe Browsing</button>
+              </div>
+              <div id="sbTestResult" class="test-status hidden"></div>
+            </div>
+          </div>
+
+          <!-- Real Data Importer -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Real Data Importer (CSV / JSON / TXT)</h2>
+                <p class="card-sub">Apna bank/UPI statement CSV, Kaggle India Spam SMS CSV, ya URLhaus/community VPA blacklist bulk import karo</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-secondary btn-xs" data-dl-template="bank_csv">Sample Bank CSV</button>
+                <button class="btn btn-secondary btn-xs" data-dl-template="sms_csv">Sample SMS CSV</button>
+                <button class="btn btn-secondary btn-xs" data-dl-template="watchlist_csv">Sample Watchlist CSV</button>
+              </div>
+            </div>
+
+            <div class="importer-grid">
+              <div class="dropzone" id="importDropzone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p><strong>Click to choose file</strong> or drag &amp; drop CSV / JSON / TXT here</p>
+                <span class="cell-sub">Max 500 rows per batch • Processed 100% locally in your browser</span>
+                <input type="file" id="importFileInput" accept=".csv,.json,.txt" class="hidden" />
+              </div>
+
+              <div class="field" style="justify-content:center;gap:10px;">
+                <label class="field-label" for="importModeSelect">Import Format</label>
+                <select id="importModeSelect" class="select">
+                  <option value="auto">Auto-Detect Format</option>
+                  <option value="bank_csv">Bank / UPI Statement CSV</option>
+                  <option value="sms_csv">SMS / Spam Dataset CSV (Kaggle style)</option>
+                  <option value="watchlist">Watchlist / Threat Feed (VPAs, Domains, URLhaus)</option>
+                  <option value="backup_json">SURAKSHA-X JSON Backup</option>
+                </select>
+                <span class="cell-sub">Note: Never upload unmasked bank statements to random online tools — SURAKSHA-X parses files strictly inside your browser.</span>
+              </div>
+            </div>
+
+            <div id="importPreviewBox" class="import-preview hidden"></div>
+          </div>
+
+          <!-- Sign-up & Real Data Sources Guide -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Real Data &amp; API Sign-Up Guide (India + Global)</h2>
+                <p class="card-sub">Kahan sign up karna hai, kya free hai, aur UTR ke baare me kya realistic limits hain</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Source / API</th>
+                    <th>What You Get</th>
+                    <th>Access / Cost</th>
+                    <th>Direct Link</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-main">Google AI Studio (Gemini API)</td>
+                    <td>AI classification for Hinglish/Hindi/English scam SMS &amp; UPI links</td>
+                    <td><span class="pill pill-success">Free tier available</span></td>
+                    <td><a class="ext-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">Google Safe Browsing v4</td>
+                    <td>Check URLs against Google's phishing &amp; malware lists</td>
+                    <td><span class="pill pill-success">Free (non-commercial)</span></td>
+                    <td><a class="ext-link" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">abuse.ch URLhaus</td>
+                    <td>Live malicious URL API + CSV threat feeds (via backend proxy)</td>
+                    <td><span class="pill pill-success">Free Auth-Key</span></td>
+                    <td><a class="ext-link" href="https://auth.abuse.ch/" target="_blank" rel="noopener noreferrer">auth.abuse.ch ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">VirusTotal API v3</td>
+                    <td>70+ antivirus/URL reputation scan results (via backend proxy)</td>
+                    <td><span class="pill pill-info">Free community tier</span></td>
+                    <td><a class="ext-link" href="https://www.virustotal.com/gui/join-us" target="_blank" rel="noopener noreferrer">virustotal.com ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">Kaggle Datasets</td>
+                    <td>India Spam SMS &amp; Synthetic UPI Fraud CSVs to test/populate dashboard</td>
+                    <td><span class="pill pill-success">Free account</span></td>
+                    <td><a class="ext-link" href="https://www.kaggle.com/datasets" target="_blank" rel="noopener noreferrer">kaggle.com/datasets ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">Chakshu / Sanchar Saathi</td>
+                    <td>Official GoI portal to report suspected fraud SMS/calls/WhatsApp</td>
+                    <td><span class="pill pill-warning">Manual filing (no API)</span></td>
+                    <td><a class="ext-link" href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer">sancharsaathi.gov.in ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">Cyber Crime (1930) / I4C</td>
+                    <td>Official financial fraud freeze &amp; complaint registration</td>
+                    <td><span class="pill pill-warning">Manual filing (no API)</span></td>
+                    <td><a class="ext-link" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in ↗</a></td>
+                  </tr>
+                  <tr>
+                    <td class="cell-main">Razorpay / Cashfree / PayU</td>
+                    <td>Real live UTR/payment verification for <em>your own</em> merchant account</td>
+                    <td><span class="pill pill-info">KYC business account</span></td>
+                    <td><a class="ext-link" href="https://razorpay.com/docs/api/" target="_blank" rel="noopener noreferrer">razorpay.com/docs/api ↗</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Transaction Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="detailDrawer" aria-label="Transaction details">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawerTitle">Transaction Details</h2>
+        <p id="drawerSubtitle" class="card-sub"></p>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" aria-label="Close drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Complaint Modal -->
+  <div class="modal-backdrop" id="complaintModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="complaintModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="complaintModalTitle">Create Report / Complaint Request</h2>
+          <p class="card-sub">Generates a ready-to-submit draft with extracted evidence</p>
+        </div>
+        <button class="icon-btn" id="closeComplaintModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="complaintForm" class="modal-body">
+        <input type="hidden" id="cmpTxnId" />
+        <div class="form-row-2">
+          <div class="field">
+            <label class="field-label" for="cmpType">Request Type</label>
+            <select id="cmpType" class="select" required>
+              <option value="Cyber Crime (1930)">Cyber Crime (1930 / cybercrime.gov.in)</option>
+              <option value="Bank Grievance">Bank Grievance / Chargeback</option>
+              <option value="NPCI UPI Dispute">NPCI UPI Dispute</option>
+              <option value="Scam Report">Internal Scam Report</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="cmpPriority">Priority</label>
+            <select id="cmpPriority" class="select" required>
+              <option value="Critical">Critical (Financial Loss)</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label class="field-label" for="cmpVictimName">Complainant Name</label>
+            <input type="text" id="cmpVictimName" class="input" placeholder="Your full name (optional for internal report)" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="cmpVictimContact">Phone / Email</label>
+            <input type="text" id="cmpVictimContact" class="input" placeholder="e.g. +91-98XXXXXXXX" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label class="field-label" for="cmpUtr">UTR / Ref Number</label>
+            <input type="text" id="cmpUtr" class="input mono" placeholder="12-digit UTR" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="cmpVpa">Suspect UPI ID / Source</label>
+            <input type="text" id="cmpVpa" class="input mono" placeholder="name@bank" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="cmpAmount">Amount (₹)</label>
+            <input type="number" step="0.01" id="cmpAmount" class="input" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label class="field-label" for="cmpCategory">Category</label>
+            <select id="cmpCategory" class="select"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="cmpBank">Your Bank / UPI App</label>
+            <input type="text" id="cmpBank" class="input" placeholder="e.g. HDFC Bank / PhonePe" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="cmpSummary">Incident Description</label>
+          <textarea id="cmpSummary" class="textarea" rows="3" placeholder="Briefly describe what happened (e.g. received fake refund link on WhatsApp)..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="cancelComplaintModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Ticket &amp; Generate Draft</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Complaint Draft Viewer Modal -->
+  <div class="modal-backdrop" id="draftModalBackdrop">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="draftModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="draftModalTitle">Complaint Draft</h2>
+          <p class="card-sub" id="draftModalSubtitle"></p>
+        </div>
+        <button class="icon-btn" id="closeDraftModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="draft-checklist" id="draftChecklist"></div>
+        <pre class="draft-pre" id="draftTextContent"></pre>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="downloadDraftBtn">Download .txt</button>
+          <button type="button" class="btn btn-secondary" id="printDraftBtn">Print / Save PDF</button>
+          <button type="button" class="btn btn-primary" id="copyDraftBtn">Copy Draft</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="data.js"></script>
+  <script src="parser.js"></script>
+  <script src="integrations.js"></script>
+  <script src="complaints.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
