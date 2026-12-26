@@ -22,6 +22,9 @@ const db = require('./db');
 const app = express();
 const PORT = Number(process.env.PORT) || 8787;
 
+// Respect reverse-proxy headers (Render/Railway) so req.ip rate-limiting is per visitor
+app.set('trust proxy', 1);
+
 const ALLOWED_COMPLAINT_TYPES = new Set([
   'Cyber Crime (1930)',
   'Bank Grievance',
@@ -73,6 +76,24 @@ function requireAdmin(req, res, next) {
   }
   next();
 }
+
+/* ---------------- Root ---------------- */
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'SURAKSHA-X API',
+    dbType: db.getType(),
+    health: '/api/health',
+    endpoints: [
+      'GET /api/health',
+      'POST /api/complaints',
+      'GET/PATCH/DELETE /api/complaints (admin)',
+      'GET/POST/PATCH/DELETE /api/transactions (admin)',
+      'POST /api/ai-analyze',
+      'POST /api/threat-check'
+    ]
+  });
+});
 
 /* ---------------- Health ---------------- */
 app.get('/api/health', (_req, res) => {
