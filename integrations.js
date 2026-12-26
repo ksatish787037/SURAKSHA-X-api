@@ -12,16 +12,22 @@
     autoRunAi: false,
     safeBrowsingApiKey: '',
     autoCheckUrls: true,
-    proxyUrl: '', // Optional: e.g. http://localhost:8787 or https://your-api.onrender.com
+    proxyUrl: 'https://suraksha-x-api.onrender.com', // Default live backend URL (override with http://localhost:8787 for local dev)
     adminToken: '' // Optional: required only if ADMIN_TOKEN is set on the backend
   };
 
   function loadConfig() {
     try {
       const sRaw = sessionStorage.getItem(CFG_SESSION_KEY);
-      if (sRaw) return { ...DEFAULT_CONFIG, ...JSON.parse(sRaw), storageMode: 'session' };
+      if (sRaw) {
+        const parsed = JSON.parse(sRaw);
+        return { ...DEFAULT_CONFIG, ...parsed, proxyUrl: parsed.proxyUrl || DEFAULT_CONFIG.proxyUrl, storageMode: 'session' };
+      }
       const lRaw = localStorage.getItem(CFG_LOCAL_KEY);
-      if (lRaw) return { ...DEFAULT_CONFIG, ...JSON.parse(lRaw), storageMode: 'local' };
+      if (lRaw) {
+        const parsed = JSON.parse(lRaw);
+        return { ...DEFAULT_CONFIG, ...parsed, proxyUrl: parsed.proxyUrl || DEFAULT_CONFIG.proxyUrl, storageMode: 'local' };
+      }
     } catch {
       // ignore storage errors
     }
